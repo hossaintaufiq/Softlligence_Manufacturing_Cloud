@@ -367,6 +367,9 @@ dialog.modal form { display: flex; flex-direction: column; min-height: 0; }
 .demo { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 14px; }
 .demo button { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 6px; border-radius: var(--r-s); cursor: pointer; font-size: 13.5px; }
 .demo button:hover { background: var(--accent-soft); }
+.demo button { align-items: center; flex-wrap: wrap; }
+.demo-login { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.35; margin-left: auto; }
+.demo code { font-family: inherit; font-weight: 600; color: var(--ink); }
 @media (min-width: 900px) {
   .auth { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .auth-aside { padding: 48px; }
