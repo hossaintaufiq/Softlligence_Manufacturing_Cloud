@@ -16,9 +16,9 @@ export function seedGarments(add: Add) {
     add('materials', { name, category, unit, opening_qty, reorder_level }).code as string);
 
   const staff: [string, string, string, number][] = [
-    ['Tanvir Alam', 'Merchandising', 'Merchandiser', 55000], ['Shirin Akter', 'Sewing', 'Line supervisor', 32000],
-    ['Habib Ullah', 'Cutting', 'Cutting master', 36000], ['Rina Das', 'Quality', 'QC inspector', 28000],
-    ['Mamun Sarkar', 'Commercial', 'Commercial officer', 40000], ['Parvin Sultana', 'Finishing', 'Finishing in-charge', 30000],
+    ['Tanvir Alam', 'Merchandising', 'Merchandiser', 520], ['Shirin Akter', 'Sewing', 'Line supervisor', 310],
+    ['Habib Ullah', 'Cutting', 'Cutting master', 340], ['Rina Das', 'Quality', 'QC inspector', 270],
+    ['Mamun Sarkar', 'Commercial', 'Commercial officer', 380], ['Parvin Sultana', 'Finishing', 'Finishing in-charge', 290],
   ];
   staff.forEach(([name, department, designation, salary]) => add('employees', { name, department, designation, salary }));
   for (let d = 6; d >= 0; d--) {
@@ -74,6 +74,9 @@ export function seedGarments(add: Add) {
       if (done === 1) add('payments', { date: daysAgo(1), direction: 'Received', party: customer, invoice_no: inv.invoice_no, amount: Math.round(amount * 0.7), method: 'Letter of credit' });
     }
   });
+
+  add('payments', { date: daysAgo(6), direction: 'Paid out', party: suppliers[0], amount: 7400, method: 'Bank transfer' });
+  add('payments', { date: daysAgo(13), direction: 'Paid out', party: suppliers[1], amount: 3150, method: 'Letter of credit' });
 
   const costs: [string, number, string][] = [['Wages', 24500, 'Approved'], ['Utilities', 6200, 'Approved'], ['Freight', 8900, 'Approved'], ['Compliance', 1800, 'Pending'], ['Maintenance', 2400, 'Approved']];
   costs.forEach(([category, amount, status], i) => add('expenses', { date: daysAgo(i * 5 + 2), category, amount, method: 'Bank transfer', status }));

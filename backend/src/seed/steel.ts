@@ -77,6 +77,8 @@ export function seedSteel(add: Add) {
     }
   }
 
+  [3, 9, 17, 26].forEach((d, i) => add('payments', { date: daysAgo(d), direction: 'Paid out', party: suppliers[i], amount: 1_850_000 + i * 240_000, method: 'Bank transfer' }));
+
   const stops: [number, string, string, number, string, string, string][] = [
     [21, 'Casting', 'Electrical', 45, 'Mould stirrer sensor failed', 'Sensor replaced', 'Resolved'],
     [12, 'Rolling mill', 'Roll change', 90, 'Changeover to 16MM guide rolls', 'Sizing blocks replaced', 'Resolved'],
