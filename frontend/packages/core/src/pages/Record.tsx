@@ -35,9 +35,7 @@ export function RecordPage() {
 
   return (
     <>
-      <p style={{ marginBottom: 10 }}>
-        <Link href={`/m/${key}`} className="row" style={{ display: 'inline-flex' }}><ArrowLeft size={16} /> {module.label}</Link>
-      </p>
+      <Link href={`/m/${key}`} className="back-link"><ArrowLeft size={16} /> {module.label}</Link>
       <PageHead title={`${module.singular} ${row[module.titleKey]}`} description={`Added by ${row.createdBy} on ${formatDateTime(row.createdAt)}${row.updatedBy ? `, last changed by ${row.updatedBy}` : ''}`}>
         <button className="btn" onClick={() => window.print()}><Printer size={16} /> Print</button>
         {editable && <button className="btn btn-primary" onClick={() => setEditing(true)}><Pencil size={16} /> Edit</button>}
