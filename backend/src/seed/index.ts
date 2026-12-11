@@ -3,7 +3,7 @@
  * so the seeded business obeys all stock and workflow rules.
  */
 import { config } from '../config';
-import { hashPassword } from '../auth/passwords';
+import { assertStrongPassword, hashPassword } from '../auth/passwords';
 import { newId, store } from '../core/store';
 import type { Tenant, User, Vertical } from '../core/types';
 import { findModule } from '../modules';
@@ -25,8 +25,8 @@ function addUser(name: string, email: string, password: string, roleId: string, 
   store.db.users.push(user);
 }
 
-function addTenant(id: string, name: string, vertical: Vertical, plan: Tenant['plan'], status: Tenant['status'] = 'active') {
-  const tenant: Tenant = { id, name, vertical, plan, status, currency: 'BDT', createdAt: new Date(Date.now() - 120 * 86_400_000).toISOString() };
+function addTenant(id: string, name: string, vertical: Vertical, plan: Tenant['plan'], status: Tenant['status'] = 'active', currency = 'BDT') {
+  const tenant: Tenant = { id, name, vertical, plan, status, currency, createdAt: new Date(Date.now() - 120 * 86_400_000).toISOString() };
   store.db.tenants.push(tenant);
   store.db.roles.push(...rolesForTenant(tenant));
   store.db.records[id] = {};
@@ -42,12 +42,14 @@ const adder = (tenant: Tenant, by: string): Add => (module, data) => {
 };
 
 export function seed() {
+  if (!config.seedDemo && (!config.adminEmail || !config.adminPassword)) {
+    // Checked before anything is erased or written.
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD to create the first platform administrator.');
+  }
+  if (!config.seedDemo) assertStrongPassword(config.adminPassword);
   store.replace(store.empty());
 
   if (!config.seedDemo) {
-    if (!config.adminEmail || !config.adminPassword) {
-      throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD to create the first platform administrator.');
-    }
     addUser('Administrator', config.adminEmail.toLowerCase(), config.adminPassword, 'platform-super-admin');
     store.save();
     return;
@@ -62,7 +64,7 @@ export function seed() {
   addUser('Kabir Ahmed', 'operator@steel.com', 'demo1234', 'steelmill:production-operator', steel.id);
   addUser('Farhana Islam', 'accounts@steel.com', 'demo1234', 'steelmill:accountant', steel.id);
 
-  const apparel = addTenant('acme', 'Acme Garments', 'garments', 'Enterprise');
+  const apparel = addTenant('acme', 'Acme Garments', 'garments', 'Enterprise', 'active', 'USD');
   addUser('Sarah Jenkins', 'manager@acme.com', 'manager123', ownerRoleId(apparel.id), apparel.id);
   addUser('Tanvir Alam', 'merch@acme.com', 'demo1234', 'acme:merchandiser', apparel.id);
   addUser('Shirin Akter', 'supervisor@acme.com', 'demo1234', 'acme:line-supervisor', apparel.id);
