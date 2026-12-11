@@ -19,6 +19,8 @@ export const config = {
   seedDemo: process.env.SEED_DEMO !== 'false',
   adminEmail: process.env.ADMIN_EMAIL || '',
   adminPassword: process.env.ADMIN_PASSWORD || '',
+  /** Sign-in attempts allowed per IP per minute. */
+  loginRateLimit: Number(process.env.LOGIN_RATE_LIMIT || 30),
   maxFailedLogins: 5,
   lockoutMs: 15 * 60_000,
 };
