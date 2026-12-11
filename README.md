@@ -1,114 +1,146 @@
 # Softlligence Manufacturing Cloud
 
-A Next.js full-stack multi-tenant Industrial Enterprise Resource Planning (ERP) platform designed for complex manufacturing verticals. The platform features fully interactive Excel-like inline spreadsheets, custom high-performance SVG charting, live sensor telemetry, and print-ready reporting dashboards.
+Multi-tenant ERP for three kinds of business, each with its own web app, one
+sign-in, and a separate console for the platform owner.
 
----
+| App | Address | Who uses it |
+| --- | --- | --- |
+| Sign-in (SSO) | http://localhost:3000 | Every company user |
+| Steel | http://localhost:3001 | Steel mills |
+| Garments | http://localhost:3002 | Apparel factories |
+| Retail | http://localhost:3003 | Shops and distributors |
+| Super admin | http://localhost:3004 | Softlligence staff only |
+| API | http://localhost:5000 | All of the above |
 
-## 🚀 Key Architectural Capabilities
+## Run it
 
-### 1. Multi-Tenant Industrial Verticals
-The ERP splits into three tailored tenant modules, each supporting specific business workflows:
-* **Steel Manufacturing Cloud:** End-to-end logging for scrap procurement, weighbridge gates, induction furnace melting, CCM billet casting, re-rolling mill stands, lab quality chemical specs (spectrometer checks), downtime tracking, and power utilities.
-* **Garments Manufacturing Cloud:** High-volume garment workflows including merchandising logs, commercial documents, inventory ledger, industrial engineering (IE), and procurement schedules.
-* **Local Store Operations:** Local retail workflows including orders, POS terminal sales, ratings, invoicing, store roster shifts, and customer CRM databases.
+Needs Node.js 20 or later.
 
-### 2. High-Performance Excel-like Spreadsheet Engine
-All operational logs are managed using interactive, editable sheets built directly in React with native HTML layouts:
-* **Inline Grid Editing:** Users can double-click or click any text/number cell to edit it directly inline. Blur or press `Enter` to commit, and `Escape` to cancel.
-* **Arithmetic Formula Parser:** Safe mathematical calculation evaluator allows entering formulas like `=10000-500` or `12*50`. On input blur, the expression is evaluated to a static number.
-* **Excel Copy-Down (`⬇️`):** Copy-down triggers next to column headers copy the first row's value to all subsequent rows.
-* **Dynamic Custom Columns:** Users can click `+ Add Column` to prompt for a custom header name and append new persistent fields to the active sheet grid.
-* **Database Cross-Referencing:** Upgraded data hooks auto-resolve linkages (e.g., updating a `heat_no` in the CCM log automatically pulls corresponding furnace numbers and tapping weights from the Furnace Melt logs).
-* **Date Calendar Focus Picker:** Integrated browser calendar inputs (`type="date"`) optimized to auto-save instantly on value select while avoiding focus-loss/blur dismissal.
+```bash
+npm run setup     # first time only
+npm run dev       # API and all five apps
+```
 
-### 3. Steel Overview Control Hub
-A premium, real-time dashboard aggregating telemetry and operations feeds:
-* **Interactive Control Filters:** Instantly slice data by Timeframe (7 days, 30 days, all time), Furnace selection, or Finished Rod sizes.
-* **Live Telemetry Simulator:** Real-time temperature tracker showing active heats, temperatures fluctuating dynamically (1500°C–1620°C), and states cycling (*Charging*, *Melting*, *Tapping*).
-* **Donut & Area SVG Charts:** Responsive vector charts built entirely with clean SVG paths for lightning-fast loads and zero external bundle bloat.
-* **Lab Quality Chem Audit:** Live spectrometer analysis tracking %C, %Mn, %Si, %CE (Carbon Equivalent), and compliance status.
+Open http://localhost:3000. Demo data is created on first start; `npm run seed`
+resets it.
 
-### 4. Dynamic Reporting Console
-* Supports **11 pre-configured industrial reports** (Daily Sheets, Customer Ledgers, QA Spectrometer logs, etc.).
-* Automated, instant generation upon selecting pre-configured tabs.
-* **Print-Ready CSS Block:** Implements custom `@media print` style overrides that scale tables cleanly to print boundaries, avoiding viewport cutoff.
+### Demo accounts
 
----
+| Account | Password | Role |
+| --- | --- | --- |
+| manager@steel.com | steel123 | Steel, owner |
+| plant@steel.com | demo1234 | Steel, plant manager |
+| operator@steel.com | demo1234 | Steel, production operator |
+| accounts@steel.com | demo1234 | Steel, accountant |
+| manager@acme.com | manager123 | Garments, owner |
+| merch@acme.com | demo1234 | Garments, merchandiser |
+| supervisor@acme.com | demo1234 | Garments, line supervisor |
+| manager@local.com | local123 | Retail, owner |
+| cashier@local.com | demo1234 | Retail, cashier |
+| stock@local.com | demo1234 | Retail, stock keeper |
+| admin@softlligence.com | admin123 | Super admin (port 3004) |
+| support@softlligence.com | support123 | Platform support (port 3004) |
 
-## 🛠️ Technology Stack
-* **Framework:** Next.js (App Router)
-* **Language:** TypeScript
-* **Styling:** Vanilla CSS, TailwindCSS (for utility layout structure)
-* **State Management:** React Context API, local storage synchronization
-* **Data Visualization:** Custom inline SVG charts
+These passwords are public. They are never created when `NODE_ENV=production`
+unless you set `SEED_DEMO=true`.
 
----
+## What each product covers
 
-## 📂 Project Directory Structure
+**Steel:** suppliers, purchase orders, weighbridge, scrap receipts, furnace
+heats, billet casting, rolling mill, quality lab, downtime, power and gas,
+customers, sales orders, dispatches, invoices, payments, expenses, employees,
+attendance, live stock position.
+
+**Garments:** buyers, orders, samples, costing, suppliers, material stock,
+purchase orders, material issues, production plan, cutting, print and
+embroidery, sewing, packing, quality inspections, letters of credit, shipments,
+invoices, payments, expenses, employees, attendance, order tracker.
+
+**Retail:** point of sale, sales, customers, deliveries, returns, products,
+suppliers, purchases, stock adjustments, campaigns, reviews, invoices,
+payments, expenses, employees, attendance.
+
+**In all three:** a dashboard showing the whole process end to end, record
+tracing (open a heat or an order and see everything linked to it), search,
+filters, spreadsheet import, CSV export, printing, a report builder, financial
+reports, activity log and team management.
+
+## Roles and permissions
+
+Every module has six permissions: view, create, edit, delete, approve, export.
+Company-level access (financial reports, team, activity log, settings) is
+granted separately.
+
+* Each product ships with job roles (owner, managers, operators, accountant,
+  HR, auditor).
+* The company owner adds people, assigns roles, and can build custom roles with
+  a permission grid under **Team and roles**.
+* Nobody can grant more access than they have, and a company always keeps at
+  least one owner.
+* The API enforces every check. The apps only hide what would be refused.
+
+The **super admin** console creates and suspends companies, resets user access,
+shows and ends live sessions, manages platform staff, and downloads backups.
+
+## Sign-in and sessions
+
+* One sign-in covers the three products; you are sent to your company's app.
+* A session lasts **30 minutes from sign-in**, then you sign in again. A warning
+  appears two minutes before. Change it with `SESSION_TTL_MINUTES`.
+* The super admin console has its own, separate session.
+* Passwords are hashed with bcrypt. Five wrong attempts lock an account for 15
+  minutes.
+* The session token is in an httpOnly cookie; the server stores only its hash.
+
+## Project layout
 
 ```text
-Softlligence_Manufacturing_Cloud/
-├── backend/                       # Express + TypeScript Industrial ERP REST API
-│   ├── src/
-│   │   ├── config/                # Environment variables & constants
-│   │   ├── controllers/           # Module business logic (Steel, Garments, Local, Auth, Admin)
-│   │   ├── db/                    # JSON persistent database & transactional relational triggers
-│   │   ├── middlewares/           # CORS, Auth/JWT, Tenant, Rate Limiting, Logger, Error Handler
-│   │   ├── routes/                # Modular REST route definitions
-│   │   ├── types/                 # Shared TypeScript interfaces & DTOs
-│   │   ├── app.ts                 # Express application pipeline setup
-│   │   └── server.ts              # HTTP server entrypoint with graceful shutdown
-│   ├── .env                       # Backend environment configuration
-│   └── package.json
-└── frontend/                      # Main Next.js client codebase
-    ├── public/                    # Static assets & public resources
-    └── src/
-        ├── context/               # Global state contexts (User, Auth)
-        ├── lib/                   # Utility helpers & Excel exporter
-        └── app/
-            ├── admin/             # System administrator dashboard
-            ├── api/               # Serverless Next.js API route handlers
-            ├── login/             # User Authentication portal
-            └── tenant/            # Multi-tenant operational zones
-                ├── garments/      # Merchandising & Commercial ERP
-                ├── local/         # Local Store Operations & CRM
-                └── steel/         # Steel Plant ERP Pages
+backend/               One Express + TypeScript API (monolith)
+  src/modules/         Each business module: fields, calculations, rules
+  src/rbac/            Permissions and built-in roles
+  src/auth/            Passwords, sessions, guards
+  src/routes/          auth, workspace, team, platform
+  test/                API tests
+frontend/              npm workspaces
+  apps/sso             Sign-in
+  apps/steel           Steel app
+  apps/garments        Garments app
+  apps/retail          Retail app
+  apps/admin           Super admin console
+  packages/core        Shared design system and screens
 ```
 
----
+### Adding a field or module
 
-## ⚙️ Getting Started
+Modules are declared once in `backend/src/modules`. Add a field there and the
+form, table, validation, export and permission grid pick it up with no frontend
+change.
 
-### Prerequisites
-* Node.js (v18.x or later)
-* npm (v9.x or later)
+## Test
 
-### 1. Starting the Backend API
-Navigate to the `backend` directory, install packages, and start the development server:
 ```bash
-cd backend
-npm install
-npm run dev
+npm test
 ```
-* **Base URL:** `http://localhost:5000`
-* **Health Check:** `http://localhost:5000/api/health`
 
-### 2. Starting the Frontend
-In a separate terminal, navigate to the `frontend` directory:
-```bash
-cd frontend
-npm install
-npm run dev
-```
-* **Frontend Web App:** `http://localhost:3000`
+## Deploying
 
----
+1. Copy `backend/.env.example` to `backend/.env`. Set `NODE_ENV=production`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ALLOWED_ORIGINS`.
+2. Serve everything over HTTPS (the session cookie is marked Secure in
+   production).
+3. If the apps are on subdomains, set `COOKIE_DOMAIN=.yourcompany.com` so one
+   sign-in covers them.
+4. When building the frontend set `API_URL` and
+   `NEXT_PUBLIC_SSO_URL`, `NEXT_PUBLIC_STEEL_URL`,
+   `NEXT_PUBLIC_GARMENTS_URL`, `NEXT_PUBLIC_RETAIL_URL`,
+   `NEXT_PUBLIC_ADMIN_URL`.
+5. `npm run build && npm start`.
 
-## 🛡️ Backend Middleware Architecture
-1. **`corsMiddleware`**: Whitelists frontend clients with cross-origin credentials and preflight handling.
-2. **`loggerMiddleware`**: Color-coded HTTP request logger with latency tracking (`X-Request-Id`).
-3. **`rateLimiter`**: In-memory IP-based rate limiting protecting against abuse.
-4. **`authMiddleware`**: JWT bearer token verification and role guards (`super-admin`, `tenant-admin`).
-5. **`tenantMiddleware`**: Multi-tenant isolation parser (`x-tenant-id`) for multi-tenant accounts.
-6. **`validator`**: Zod request schema validation.
-7. **`errorHandler` & `notFoundHandler`**: Standardized JSON error response handler.
+### Before real customers use it
+
+* **Database.** Data is kept in one JSON file (`backend/data/db.json`). That is
+  fine for a demo or a single small business on one server. For more, move
+  `backend/src/core/store.ts` to PostgreSQL.
+* **Backups.** Schedule them; the super admin download is manual.
+* **Password reset by email** is not built. Owners and platform support reset
+  passwords from the apps.
