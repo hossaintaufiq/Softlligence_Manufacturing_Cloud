@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname } from '../lib/nav';
 import { api, ApiError, setUnauthorizedHandler } from '../lib/api';
 import { appUrl, PRODUCT_NAMES, type Product } from '../lib/config';
 import { SessionProvider, type SessionData } from '../session/session';

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '../lib/nav';
+import { usePathname } from '../lib/nav';
 import { ChevronDown, LogOut, Menu, Search, UserRound, X } from 'lucide-react';
 import { SessionTimer, useSession } from '../session/session';
 import { api } from '../lib/api';

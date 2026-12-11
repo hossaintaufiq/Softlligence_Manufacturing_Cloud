@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '../lib/nav';
 import { useSession } from '../session/session';
 import { Badge, Empty, ErrorBanner, Loading, PageHead, useApi } from '../ui';
 import { formatDate, formatNumber, todayISO } from '../lib/format';

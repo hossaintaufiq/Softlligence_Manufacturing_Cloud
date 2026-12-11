@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '../lib/nav';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Pencil, Printer } from 'lucide-react';
 import type { Row } from '../lib/types';
