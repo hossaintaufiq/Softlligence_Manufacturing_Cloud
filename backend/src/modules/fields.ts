@@ -32,6 +32,24 @@ export function within(field: string, requested: number, available: number, what
   }
 }
 
+const all = () => true;
+
+/** Collects the messages for every balance that is below zero. */
+export function shortfalls(checks: [number, string][]): string[] {
+  return checks.filter(([balance]) => balance < -1e-6).map(([, message]) => message);
+}
+
+/** An invoice can never be worth less than what has been paid against it. */
+export function invoiceBalances(ctx: RuleContext): [number, string][] {
+  return ctx.rows('invoices').map((inv) => [
+    n(inv.amount) - ctx.sum('payments', 'amount', (p) => p.direction === 'Received' && p.invoice_no === inv.invoice_no),
+    `Payments against ${inv.invoice_no} would exceed its amount.`,
+  ]);
+}
+
+export const total = (ctx: RuleContext, module: string, field: string, where: (r: Row) => boolean = all) =>
+  ctx.sum(module, field, where);
+
 /* ---------- modules shared by every vertical ---------- */
 
 export const suppliersModule = (group: string): ModuleDef => ({

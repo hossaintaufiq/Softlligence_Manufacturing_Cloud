@@ -1,7 +1,8 @@
 import type { ModuleDef, VerticalDef } from './types';
 import {
   area, attendanceModule, customersModule, date, docNo, employeesModule, expensesModule, grant,
-  invoicesModule, money, n, num, paymentsModule, pct, ref, round, select, suppliersModule, text, within,
+  invoiceBalances, invoicesModule, money, n, num, paymentsModule, pct, ref, round, select, shortfalls, suppliersModule,
+  text, total, within,
 } from './fields';
 
 export const ROD_SIZES = ['8MM', '10MM', '12MM', '16MM', '20MM', '25MM', '32MM'];
@@ -237,6 +238,22 @@ export const steel: VerticalDef = {
   name: 'Steel',
   groups: ['Procurement', 'Production', 'Quality', 'Plant', 'Sales', 'Finance', 'People'],
   modules,
+  invariants: (ctx) => {
+    const sizeOf = (orderNo: string) => ctx.find('sales_orders', 'order_no', orderNo)?.rod_size;
+    return shortfalls([
+      [total(ctx, 'scrap_receipts', 'net_kg') - total(ctx, 'heats', 'scrap_kg'), 'The furnaces would have melted more scrap than the yard received.'],
+      [total(ctx, 'billets', 'output_kg') - total(ctx, 'rolling', 'billet_kg'), 'The mill would have rolled more billet than was cast.'],
+      ...ctx.rows('heats').map((h): [number, string] => [
+        n(h.liquid_kg) - total(ctx, 'billets', 'output_kg', (b) => b.heat_no === h.heat_no),
+        `Heat ${h.heat_no} would have cast more billet than it melted.`,
+      ]),
+      ...ROD_SIZES.map((size): [number, string] => [
+        total(ctx, 'rolling', 'rod_kg', (r) => r.rod_size === size) - total(ctx, 'dispatches', 'quantity_kg', (d) => sizeOf(d.order_no) === size),
+        `More ${size} rod would be dispatched than was rolled.`,
+      ]),
+      ...invoiceBalances(ctx),
+    ]);
+  },
   roles: [
     { slug: 'plant-manager', name: 'Plant manager', description: 'Runs production, quality and plant. Can view everything else.',
       permissions: ['*:view', '*:export', ...grant([...production, 'quality', 'downtime', 'utilities'], 'ceda'), ...grant(['attendance'], 'ced')] },

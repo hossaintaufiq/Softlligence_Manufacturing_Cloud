@@ -2,7 +2,8 @@ import type { ModuleDef, RuleContext, VerticalDef } from './types';
 import type { RecordData } from '../core/types';
 import {
   area, attendanceModule, customersModule, date, docNo, employeesModule, expensesModule, grant,
-  invoicesModule, money, n, num, paymentsModule, pct, ref, round, select, suppliersModule, text, within,
+  invoiceBalances, invoicesModule, money, n, num, paymentsModule, pct, ref, round, select, shortfalls, suppliersModule,
+  text, total, within,
 } from './fields';
 
 const LINES = ['Line 1', 'Line 2', 'Line 3', 'Line 4', 'Line 5', 'Line 6'];
@@ -259,6 +260,23 @@ export const garments: VerticalDef = {
   name: 'Garments',
   groups: ['Merchandising', 'Supply chain', 'Production', 'Quality', 'Commercial', 'Finance', 'People'],
   modules,
+  invariants: (ctx) => shortfalls([
+    ...ctx.rows('materials').map((m): [number, string] => [
+      n(m.opening_qty) +
+      total(ctx, 'purchase_orders', 'quantity', (r) => r.material === m.code && r.status === 'Received') -
+      total(ctx, 'material_issues', 'quantity', (r) => r.material === m.code),
+      `More of ${m.code} would be issued than was ever in stock.`,
+    ]),
+    ...ctx.rows('orders').flatMap((o): [number, string][] => {
+      const of = (module: string) => total(ctx, module, 'quantity', (r) => r.order_no === o.order_no);
+      return [
+        [of('cutting') - of('sewing'), `${o.order_no} would have more pieces sewn than cut.`],
+        [of('sewing') - of('finishing'), `${o.order_no} would have more pieces packed than sewn.`],
+        [of('finishing') - of('shipments'), `${o.order_no} would have more pieces shipped than packed.`],
+      ];
+    }),
+    ...invoiceBalances(ctx),
+  ]),
   roles: [
     { slug: 'factory-manager', name: 'Factory manager', description: 'Runs production and quality. Can view everything else.',
       permissions: ['*:view', '*:export', ...grant([...production, 'inspections'], 'ceda'), ...grant(['attendance'], 'ced')] },

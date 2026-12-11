@@ -83,6 +83,7 @@ export function WorkspaceRoot({ product, children }: { product: Product; childre
       label: 'Company',
       items: [
         ...(can('finance:view') ? [{ href: '/finance', label: 'Financial reports', icon: 'finance' }] : []),
+        ...(meta.modules.some((m) => can(`${m.key}:export`)) ? [{ href: '/reports', label: 'Report builder', icon: 'file' }] : []),
         ...(can('team:view') ? [{ href: '/team', label: 'Team and roles', icon: 'team' }] : []),
         ...(can('audit:view') ? [{ href: '/activity', label: 'Activity log', icon: 'history' }] : []),
         ...(can('settings:manage') ? [{ href: '/settings', label: 'Company settings', icon: 'settings' }] : []),

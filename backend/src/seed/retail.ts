@@ -58,6 +58,9 @@ export function seedRetail(add: Add) {
   const inv = add('invoices', { date: daysAgo(20), customer: 'City Builders', amount: 48500, due_date: daysAgo(5), status: 'Issued' });
   add('payments', { date: daysAgo(8), direction: 'Received', party: 'City Builders', invoice_no: inv.invoice_no, amount: 20000, method: 'Cheque' });
 
+  add('payments', { date: daysAgo(7), direction: 'Paid out', party: suppliers[0], amount: 38500, method: 'Bank transfer' });
+  add('payments', { date: daysAgo(15), direction: 'Paid out', party: suppliers[2], amount: 21200, method: 'Cash' });
+
   const costs: [string, number][] = [['Rent', 35000], ['Wages', 54000], ['Utilities', 7800], ['Transport', 4200], ['Marketing', 6000]];
   costs.forEach(([category, amount], i) => add('expenses', { date: daysAgo(i * 4 + 1), category, amount, method: 'Cash', status: i === 4 ? 'Pending' : 'Approved' }));
 }

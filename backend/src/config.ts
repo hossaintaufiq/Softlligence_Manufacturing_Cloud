@@ -16,7 +16,8 @@ export const config = {
   allowedOrigins: (process.env.ALLOWED_ORIGINS || devOrigins).split(',').map((s) => s.trim()),
   cookieDomain: process.env.COOKIE_DOMAIN || undefined,
   dataFile: process.env.DATA_FILE || path.join(__dirname, '../data/db.json'),
-  seedDemo: process.env.SEED_DEMO !== 'false',
+  /** Demo accounts have public passwords, so production must ask for them explicitly. */
+  seedDemo: process.env.SEED_DEMO ? process.env.SEED_DEMO === 'true' : env !== 'production',
   adminEmail: process.env.ADMIN_EMAIL || '',
   adminPassword: process.env.ADMIN_PASSWORD || '',
   /** Sign-in attempts allowed per IP per minute. */

@@ -99,6 +99,18 @@ function referencesTo(tenant: Tenant, module: ModuleDef, row: Row) {
   return found;
 }
 
+/** Applies a change, and undoes it if it would leave a new negative balance. */
+function guardBalances(tenant: Tenant, apply: () => void, undo: () => void) {
+  const check = () => verticals[tenant.vertical].invariants(ruleContext(tenant.id));
+  const already = new Set(check());
+  apply();
+  const broken = check().find((message) => !already.has(message));
+  if (broken) {
+    undo();
+    throw conflict(broken);
+  }
+}
+
 /**
  * Validates and builds a record from client input. Only declared, non-computed
  * fields are read from the input; everything else is ignored.
@@ -167,7 +179,11 @@ export function updateRow(tenant: Tenant, module: ModuleDef, id: string, input: 
     }
   }
 
-  Object.assign(row, data, { updatedAt: new Date().toISOString(), updatedBy: userName });
+  const before = { ...row };
+  guardBalances(tenant, () => Object.assign(row, data, { updatedAt: new Date().toISOString(), updatedBy: userName }), () => {
+    for (const key of Object.keys(row)) delete row[key];
+    Object.assign(row, before);
+  });
   return row;
 }
 
@@ -181,7 +197,12 @@ export function deleteRow(tenant: Tenant, module: ModuleDef, id: string): Row {
     );
   }
   const bucket = store.db.records[tenant.id];
-  bucket[module.key] = bucket[module.key].filter((r) => r.id !== id);
+  const before = bucket[module.key];
+  guardBalances(
+    tenant,
+    () => { bucket[module.key] = before.filter((r) => r.id !== id); },
+    () => { bucket[module.key] = before; },
+  );
   return row;
 }
 
