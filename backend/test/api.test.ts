@@ -230,6 +230,39 @@ describe('business rules', () => {
     assert.equal(over.status, 400);
   });
 
+  test('editing an old sale keeps the price that was charged', async () => {
+    const cookie = await shopOwner();
+    const product = (await call('GET', '/workspace/records/products', cookie)).body.rows.find((p: any) => p.on_hand > 3);
+    const sale = (await call('POST', '/workspace/records/sales', cookie, { date: '2026-01-06', items: [{ sku: product.sku, qty: 1 }] })).body.row;
+    await call('PATCH', `/workspace/records/products/${product.id}`, cookie, { price: product.price + 500 });
+    const edited = await call('PATCH', `/workspace/records/sales/${sale.id}`, cookie, { customer: 'Renamed' });
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
+    assert.equal(edited.body.row.amount, sale.amount);
+  });
+
+  test('deleting consumed stock is refused and changes nothing', async () => {
+    const cookie = await steelOwner();
+    const receipts = (await call('GET', '/workspace/records/scrap_receipts', cookie)).body.rows;
+    let refused = 0;
+    // Deleting receipts one by one must stop before the yard goes negative.
+    for (const receipt of receipts) {
+      const reply = await call('DELETE', `/workspace/records/scrap_receipts/${receipt.id}`, cookie);
+      if (reply.status === 409) { refused++; break; }
+    }
+    assert.equal(refused, 1);
+    const left = (await call('GET', '/workspace/records/scrap_receipts', cookie)).body.rows;
+    const heats = (await call('GET', '/workspace/records/heats', cookie)).body.rows;
+    const sum = (rows: any[], key: string) => rows.reduce((a, r) => a + r[key], 0);
+    assert.ok(sum(left, 'net_kg') >= sum(heats, 'scrap_kg'));
+  });
+
+  test('an edit cannot ship more than was packed', async () => {
+    const cookie = await signIn('manager@acme.com', 'manager123');
+    const shipment = (await call('GET', '/workspace/records/shipments', cookie)).body.rows[0];
+    const reply = await call('PATCH', `/workspace/records/shipments/${shipment.id}`, cookie, { quantity: 10_000_000 });
+    assert.equal(reply.status, 400);
+  });
+
   test('records that others depend on cannot be deleted', async () => {
     const cookie = await steelOwner();
     const heat = (await call('GET', '/workspace/records/heats', cookie)).body.rows[3];

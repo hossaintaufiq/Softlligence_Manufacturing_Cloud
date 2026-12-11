@@ -2,7 +2,8 @@ import type { ModuleDef, RuleContext, VerticalDef } from './types';
 import type { Row } from '../core/types';
 import {
   area, attendanceModule, customersModule, date, docNo, employeesModule, expensesModule, grant,
-  invoicesModule, money, n, num, paymentsModule, pct, phone, ref, round, select, suppliersModule, text, within,
+  invoiceBalances, invoicesModule, money, n, num, paymentsModule, pct, phone, ref, round, select, shortfalls,
+  suppliersModule, text, within,
 } from './fields';
 
 export interface SaleLine { sku: string; name: string; qty: number; price: number }
@@ -46,15 +47,18 @@ const modules: ModuleDef[] = [
     ],
     status: { key: 'status', approval: ['Refunded'] },
     compute: (d, ctx) => {
-      // Prices and costs come from the catalogue, never from the browser.
+      // Prices and costs come from the catalogue, never from the browser. A line
+      // already on a saved sale keeps what was charged then.
+      const saved = ctx.rows('sales').find((s) => s.id === ctx.editingId)?.items as (SaleLine & { cost: number })[] | undefined;
       const items = ((d.items as SaleLine[]) || []).map((line) => {
         const product = ctx.find('products', 'sku', line.sku);
+        const sold = saved?.find((l) => l.sku === line.sku);
         return {
           sku: String(line.sku),
-          name: String(product?.name ?? line.name ?? line.sku),
+          name: String(sold?.name ?? product?.name ?? line.sku),
           qty: n(line.qty),
-          price: n(product?.price ?? line.price),
-          cost: n(product?.cost),
+          price: n(sold?.price ?? product?.price),
+          cost: n(sold?.cost ?? product?.cost),
         };
       });
       const subtotal = round(items.reduce((a, l) => a + l.qty * l.price, 0));
@@ -216,6 +220,13 @@ export const retail: VerticalDef = {
   name: 'Retail',
   groups: ['Selling', 'Stock', 'Marketing', 'Finance', 'People'],
   modules,
+  invariants: (ctx) => shortfalls([
+    ...ctx.rows('products').map((product): [number, string] => [
+      stockOnHand({ ...ctx, editingId: undefined }, product),
+      `Stock of ${product.name} would fall below zero.`,
+    ]),
+    ...invoiceBalances(ctx),
+  ]),
   roles: [
     { slug: 'store-manager', name: 'Store manager', description: 'Runs selling, stock and staff. Can view finance.',
       permissions: ['*:view', '*:export', ...grant([...selling, ...stock, 'campaigns', 'reviews', 'attendance'], 'ceda')] },

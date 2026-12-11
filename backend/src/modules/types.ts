@@ -71,4 +71,9 @@ export interface VerticalDef {
   groups: string[];
   modules: ModuleDef[];
   roles: RoleTemplate[];
+  /**
+   * Balances that must never go negative. Returns one stable sentence per
+   * broken balance; an edit or delete that adds a new one is refused.
+   */
+  invariants: (ctx: RuleContext) => string[];
 }
