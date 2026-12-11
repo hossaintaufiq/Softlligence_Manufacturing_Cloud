@@ -176,8 +176,14 @@ NODE_ENV=production
 ADMIN_EMAIL=you@yourcompany.com
 ADMIN_PASSWORD=<a strong password>
 ALLOWED_ORIGINS=https://your-project.vercel.app
+SEED_DEMO=true
 DATA_FILE=/path/on/the/persistent/disk/db.json
 ```
+
+`SEED_DEMO=true` creates the demo companies that the sign-in page lists, for
+showing the product. `ADMIN_EMAIL` and `ADMIN_PASSWORD` keep the super admin
+private. For a real customer, leave `SEED_DEMO` out and set
+`NEXT_PUBLIC_SHOW_DEMO=false` on the frontend.
 
 With separate addresses, list all five in `ALLOWED_ORIGINS` (comma separated)
 and set `COOKIE_DOMAIN=.yourcompany.com`.
