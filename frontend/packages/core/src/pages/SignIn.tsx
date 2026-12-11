@@ -8,7 +8,7 @@ import type { SessionData } from '../session/session';
 import { ErrorBanner, Field, Loading } from '../ui';
 
 const LINES = [
-  { name: 'Steel', color: '#e0702c', steps: ['Scrap', 'Melt', 'Cast', 'Roll', 'Dispatch', 'Cash'] },
+  { name: 'Steel', color: '#5aaee0', steps: ['Scrap', 'Melt', 'Cast', 'Roll', 'Dispatch', 'Cash'] },
   { name: 'Garments', color: '#8b8bf0', steps: ['Order', 'Fabric', 'Cut', 'Sew', 'Ship', 'Cash'] },
   { name: 'Retail', color: '#3fbf95', steps: ['Buy', 'Stock', 'Sell', 'Deliver', 'Return', 'Cash'] },
 ];
