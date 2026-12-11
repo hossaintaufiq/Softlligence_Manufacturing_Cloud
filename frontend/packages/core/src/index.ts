@@ -8,6 +8,7 @@ export { TeamPage } from './pages/Team';
 export { SteelStockPage } from './pages/SteelStock';
 export { OrderTrackerPage } from './pages/OrderTracker';
 export { PosPage } from './pages/Pos';
+export { ReportsPage } from './pages/Reports';
 export { AdminRoot } from './admin/AdminRoot';
 export {
   AdminOverviewPage, CompaniesPage, CompanyPage, AdminUsersPage, SessionsPage, StaffPage, AdminAuditPage,
