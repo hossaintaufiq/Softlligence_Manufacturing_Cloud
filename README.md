@@ -136,6 +136,51 @@ npm test
    `NEXT_PUBLIC_ADMIN_URL`.
 5. `npm run build && npm start`.
 
+### Frontend on Vercel
+
+Create **five Vercel projects** from this repository, one per app. One project
+cannot publish all five: if the Root Directory is `frontend`, every app builds
+and the deployment then fails because there is no single output to publish.
+
+| Project | Root Directory | Example domain |
+|---|---|---|
+| Sign in | `frontend/apps/sso` | `app.yourcompany.com` |
+| Steel | `frontend/apps/steel` | `steel.yourcompany.com` |
+| Garments | `frontend/apps/garments` | `garments.yourcompany.com` |
+| Retail | `frontend/apps/retail` | `retail.yourcompany.com` |
+| Super admin | `frontend/apps/admin` | `admin.yourcompany.com` |
+
+Leave the build, output and install commands at their defaults. Give all five
+projects the same environment variables, then redeploy:
+
+```
+API_URL=https://api.yourcompany.com
+NEXT_PUBLIC_SSO_URL=https://app.yourcompany.com
+NEXT_PUBLIC_STEEL_URL=https://steel.yourcompany.com
+NEXT_PUBLIC_GARMENTS_URL=https://garments.yourcompany.com
+NEXT_PUBLIC_RETAIL_URL=https://retail.yourcompany.com
+NEXT_PUBLIC_ADMIN_URL=https://admin.yourcompany.com
+```
+
+**One sign-in needs a domain you own.** Browsers do not share cookies between
+`*.vercel.app` addresses, so put the apps on subdomains of your own domain.
+
+### API server
+
+Run `backend/` on a host that stays running and keeps its disk (a VPS, or
+Render or Railway with a persistent volume). Vercel functions do not keep the
+data file. Build with `npm install && npm run build`, start with `npm start`,
+and set:
+
+```
+NODE_ENV=production
+ADMIN_EMAIL=you@yourcompany.com
+ADMIN_PASSWORD=<a strong password>
+COOKIE_DOMAIN=.yourcompany.com
+ALLOWED_ORIGINS=https://app.yourcompany.com,https://steel.yourcompany.com,https://garments.yourcompany.com,https://retail.yourcompany.com,https://admin.yourcompany.com
+DATA_FILE=/path/on/the/persistent/disk/db.json
+```
+
 ### Before real customers use it
 
 * **Database.** Data is kept in one JSON file (`backend/data/db.json`). That is
