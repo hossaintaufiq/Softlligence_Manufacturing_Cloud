@@ -113,8 +113,8 @@ function ModuleTable({ module }: { module: ModuleMeta }) {
           )}
           {module.dateKey && (
             <>
-              <input className="input" type="date" aria-label="From date" title="From date" value={from} onChange={(e) => setFrom(e.target.value)} />
-              <input className="input" type="date" aria-label="To date" title="To date" value={to} onChange={(e) => setTo(e.target.value)} />
+              <label className="date-filter">From<input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+              <label className="date-filter">To<input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
             </>
           )}
         </div>
