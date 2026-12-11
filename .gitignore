@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+dist/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment & secrets
+.env
+.env.*
+!.env.example
+
+# runtime data
+backend/data/*.json
+
+# logs / os
+*.log
+.DS_Store
+Thumbs.db
