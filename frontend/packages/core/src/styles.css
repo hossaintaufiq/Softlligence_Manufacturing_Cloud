@@ -143,7 +143,10 @@ html[data-product='admin'] .brand-mark { background: #51698a; }
 .scrim { position: fixed; inset: 0; background: rgb(10 16 26 / 45%); z-index: 30; border: 0; padding: 0; }
 
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; height: 58px; padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
-.search { position: relative; flex: 1; max-width: 460px; }
+.search { position: relative; flex: 1; min-width: 0; max-width: 460px; }
+/* On phones the search box takes the spare width; without one, the gap does. */
+.topbar-gap { flex: 0; }
+.topbar-gap.alone { flex: 1; }
 .search svg { position: absolute; left: 11px; top: 12px; color: var(--ink-3); pointer-events: none; }
 .search .input { padding-left: 35px; background: var(--surface-2); }
 .search-results { position: absolute; top: 46px; left: 0; right: 0; max-height: 60vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-pop); padding: 5px; }
@@ -165,7 +168,8 @@ html[data-product='admin'] .brand-mark { background: #51698a; }
 .bottom-nav [aria-current='page'] { color: var(--accent); font-weight: 600; }
 
 @media (min-width: 1024px) {
-  .sidebar { transform: none; visibility: visible; width: 248px; box-shadow: none !important; }
+  .sidebar { transform: none; visibility: visible; width: 248px; box-shadow: none !important; transition: none; }
+  .topbar-gap { flex: 1; }
   .with-sidebar { margin-left: 248px; }
   .scrim, .bottom-nav, .menu-button { display: none !important; }
   .topbar { padding: 0 24px; gap: 14px; }
@@ -230,7 +234,10 @@ html[data-product='admin'] .brand-mark { background: #51698a; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px; border-bottom: 1px solid var(--line); }
 .toolbar .input { width: auto; min-height: 38px; font-size: 14px; }
 .toolbar .toolbar-search { flex: 1; min-width: 170px; }
-.table-wrap { overflow-x: auto; }
+.date-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 720px) { .date-filter { flex: 1; } .date-filter .input { flex: 1; min-width: 0; } }
+/* positioned, so visually hidden labels inside cannot widen the page */
+.table-wrap { position: relative; overflow-x: auto; }
 table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
 .data th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-3); background: var(--surface-2); border-bottom: 1px solid var(--line); padding: 0; white-space: nowrap; }
 .data th button { background: none; border: 0; cursor: pointer; padding: 10px 14px; display: inline-flex; gap: 4px; align-items: center; color: inherit; font-weight: 500; }
@@ -260,6 +267,8 @@ dialog.modal::backdrop { background: rgb(10 16 26 / 50%); }
 dialog.modal[open] { display: flex; flex-direction: column; }
 .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--line); }
 .modal-body { padding: 18px; overflow-y: auto; }
+/* The body scrolls; its sections must not shrink to fit. */
+.modal-body > * { flex-shrink: 0; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 dialog.modal form { display: flex; flex-direction: column; min-height: 0; }
 
@@ -306,6 +315,7 @@ dialog.modal form { display: flex; flex-direction: column; min-height: 0; }
 .qty span { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
 
 .progress { display: grid; grid-template-columns: 74px 1fr 46px; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.progress .bar-track { grid-column: auto; }
 
 /* ---------- sign in ---------- */
 .auth { min-height: 100dvh; display: grid; }

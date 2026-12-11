@@ -59,8 +59,8 @@ export function Shell({ brand, subtitle, groups, bottom, search, children }: {
           <button className="btn btn-quiet btn-icon menu-button" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={20} />
           </button>
-          {search ? <GlobalSearch /> : <span className="grow" />}
-          <span className="grow" />
+          {search && <GlobalSearch />}
+          <span className={`topbar-gap${search ? '' : ' alone'}`} />
           <SessionTimer />
           <Link href="/account" className="user-chip">
             <b>{user.name}</b>
