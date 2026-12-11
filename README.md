@@ -124,34 +124,33 @@ npm test
 
 ## Deploying
 
-1. Copy `backend/.env.example` to `backend/.env`. Set `NODE_ENV=production`,
-   `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ALLOWED_ORIGINS`.
-2. Serve everything over HTTPS (the session cookie is marked Secure in
-   production).
-3. If the apps are on subdomains, set `COOKIE_DOMAIN=.yourcompany.com` so one
-   sign-in covers them.
-4. When building the frontend set `API_URL` and
-   `NEXT_PUBLIC_SSO_URL`, `NEXT_PUBLIC_STEEL_URL`,
-   `NEXT_PUBLIC_GARMENTS_URL`, `NEXT_PUBLIC_RETAIL_URL`,
-   `NEXT_PUBLIC_ADMIN_URL`.
-5. `npm run build && npm start`.
+The frontend goes to Vercel and the API to a server that stays running. Both
+must use HTTPS, because the session cookie is marked Secure in production.
 
-### Frontend on Vercel
+### Frontend on Vercel (one project)
 
-Create **five Vercel projects** from this repository, one per app. One project
-cannot publish all five: if the Root Directory is `frontend`, every app builds
-and the deployment then fails because there is no single output to publish.
+1. Import this repository and set **Root Directory** to `frontend`. Leave the
+   build settings alone; `frontend/vercel.json` sets them.
+2. Add the environment variable `API_URL` with the address of your API server.
+3. Deploy.
 
-| Project | Root Directory | Example domain |
-|---|---|---|
-| Sign in | `frontend/apps/sso` | `app.yourcompany.com` |
-| Steel | `frontend/apps/steel` | `steel.yourcompany.com` |
-| Garments | `frontend/apps/garments` | `garments.yourcompany.com` |
-| Retail | `frontend/apps/retail` | `retail.yourcompany.com` |
-| Super admin | `frontend/apps/admin` | `admin.yourcompany.com` |
+One deployment serves everything, so one sign-in works on the free
+`*.vercel.app` address:
 
-Leave the build, output and install commands at their defaults. Give all five
-projects the same environment variables, then redeploy:
+| Path | App |
+|---|---|
+| `/` | Sign in |
+| `/steel`, `/garments`, `/retail` | The three products |
+| `/admin` | Super admin |
+
+In `frontend/`, `npm run build` uses Turborepo to build all five apps and the
+combined deployment. If your computer blocks Turborepo's program (Windows
+Application Control does), use `npm run build:no-turbo`.
+
+### Frontend on separate addresses (optional)
+
+To give each app its own address instead, create a Vercel project for each
+folder in `frontend/apps/` and set these on all of them:
 
 ```
 API_URL=https://api.yourcompany.com
@@ -162,8 +161,8 @@ NEXT_PUBLIC_RETAIL_URL=https://retail.yourcompany.com
 NEXT_PUBLIC_ADMIN_URL=https://admin.yourcompany.com
 ```
 
-**One sign-in needs a domain you own.** Browsers do not share cookies between
-`*.vercel.app` addresses, so put the apps on subdomains of your own domain.
+This needs your own domain: browsers do not share a sign-in between
+`*.vercel.app` addresses.
 
 ### API server
 
@@ -176,10 +175,12 @@ and set:
 NODE_ENV=production
 ADMIN_EMAIL=you@yourcompany.com
 ADMIN_PASSWORD=<a strong password>
-COOKIE_DOMAIN=.yourcompany.com
-ALLOWED_ORIGINS=https://app.yourcompany.com,https://steel.yourcompany.com,https://garments.yourcompany.com,https://retail.yourcompany.com,https://admin.yourcompany.com
+ALLOWED_ORIGINS=https://your-project.vercel.app
 DATA_FILE=/path/on/the/persistent/disk/db.json
 ```
+
+With separate addresses, list all five in `ALLOWED_ORIGINS` (comma separated)
+and set `COOKIE_DOMAIN=.yourcompany.com`.
 
 ### Before real customers use it
 

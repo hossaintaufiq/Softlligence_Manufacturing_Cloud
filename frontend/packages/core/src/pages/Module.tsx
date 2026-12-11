@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '../lib/nav';
 import { useParams } from 'next/navigation';
 import { ArrowDown, ArrowUp, Download, Eye, Pencil, Plus, Printer, Trash2, Upload } from 'lucide-react';
 import { api } from '../lib/api';

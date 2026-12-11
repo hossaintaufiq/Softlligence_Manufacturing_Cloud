@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '../lib/nav';
 import { ChevronRight, Plus } from 'lucide-react';
 import { useSession } from '../session/session';
 import { useMeta } from '../shell/WorkspaceRoot';

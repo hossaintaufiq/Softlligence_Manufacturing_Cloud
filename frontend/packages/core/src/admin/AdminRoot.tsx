@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { appPath, usePathname } from '../lib/nav';
 import { api, ApiError, setUnauthorizedHandler } from '../lib/api';
 import { SessionProvider, type SessionData } from '../session/session';
 import { can } from '../session/can';
@@ -19,7 +19,7 @@ export function AdminRoot({ children }: { children: React.ReactNode }) {
   const toLogin = () => {
     if (leaving.current) return;
     leaving.current = true;
-    window.location.assign('/login');
+    window.location.assign(appPath('/login'));
   };
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function AdminRoot({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     leaving.current = true;
     await api('/auth/logout', { method: 'POST', body: { portal: 'platform' } }).catch(() => {});
-    window.location.assign('/login');
+    window.location.assign(appPath('/login'));
   };
 
   return (

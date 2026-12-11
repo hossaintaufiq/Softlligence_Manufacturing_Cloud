@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link, { appPath } from '../lib/nav';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Download, Plus } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
@@ -199,7 +199,7 @@ function DeleteCompany({ company, onClose }: { company: Company; onClose: () => 
         <button className="btn btn-danger" disabled={confirm !== company.name} onClick={async () => {
           try {
             await api(`/platform/tenants/${company.id}`, { method: 'DELETE', body: { confirm } });
-            window.location.assign('/companies');
+            window.location.assign(appPath('/companies'));
           } catch (e) {
             setError((e as Error).message);
           }

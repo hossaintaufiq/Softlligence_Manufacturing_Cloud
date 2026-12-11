@@ -1,3 +1,5 @@
+import { SINGLE_DEPLOYMENT } from './nav';
+
 export type Product = 'steel' | 'garments' | 'retail';
 export type AppName = Product | 'sso' | 'admin';
 
@@ -14,6 +16,9 @@ const CONFIGURED: Record<AppName, string | undefined> = {
 
 /** Address of another app. In development it follows the current host, so phones on the LAN work. */
 export function appUrl(app: AppName): string {
+  if (SINGLE_DEPLOYMENT && typeof window !== 'undefined') {
+    return app === 'sso' ? window.location.origin : `${window.location.origin}/${app}`;
+  }
   if (CONFIGURED[app]) return CONFIGURED[app]!.replace(/\/$/, '');
   const { protocol, hostname } = typeof window === 'undefined' ? { protocol: 'http:', hostname: 'localhost' } : window.location;
   return `${protocol}//${hostname}:${PORTS[app]}`;

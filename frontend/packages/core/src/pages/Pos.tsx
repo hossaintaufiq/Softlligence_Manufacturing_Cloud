@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import Link from '../lib/nav';
 import { Minus, Plus, Printer } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { formatMoney, todayISO } from '../lib/format';

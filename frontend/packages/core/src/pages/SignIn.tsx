@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, Factory } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { appUrl, type AppName } from '../lib/config';
+import { appPath } from '../lib/nav';
 import type { SessionData } from '../session/session';
 import { ErrorBanner, Field, Loading } from '../ui';
 
@@ -165,7 +166,7 @@ export function AdminSignInPage() {
           { label: 'Super admin', email: 'admin@softlligence.com', password: 'admin123' },
           { label: 'Support engineer', email: 'support@softlligence.com', password: 'support123' },
         ]}
-        onSignedIn={() => window.location.assign('/')}
+        onSignedIn={() => window.location.assign(appPath('/'))}
       />
     </AuthLayout>
   );
