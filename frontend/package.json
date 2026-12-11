@@ -1,26 +1,26 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "softlligence-frontend",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.3.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "dev": "concurrently -n sso,steel,garments,retail,admin -c blue,red,magenta,green,gray \"npm:dev:*\"",
+    "dev:sso": "npm run dev -w @smc/sso",
+    "dev:steel": "npm run dev -w @smc/steel",
+    "dev:garments": "npm run dev -w @smc/garments",
+    "dev:retail": "npm run dev -w @smc/retail",
+    "dev:admin": "npm run dev -w @smc/admin",
+    "build": "npm run build -w @smc/sso && npm run build -w @smc/steel && npm run build -w @smc/garments && npm run build -w @smc/retail && npm run build -w @smc/admin",
+    "start": "concurrently -n sso,steel,garments,retail,admin \"npm run start -w @smc/sso\" \"npm run start -w @smc/steel\" \"npm run start -w @smc/garments\" \"npm run start -w @smc/retail\" \"npm run start -w @smc/admin\"",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "concurrently": "^9.1.2",
+    "typescript": "^5",
     "@types/node": "^20",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.1",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@types/react-dom": "^19"
   }
 }

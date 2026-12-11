@@ -67,7 +67,7 @@ authRoutes.post('/login', rateLimit(config.loginRateLimit, 60_000), (req, res) =
     user.failedLogins = 0;
     user.lockedUntil = undefined;
     user.lastLoginAt = new Date().toISOString();
-    audit(user, 'signed in', 'session');
+    audit(user, 'signed in', '');
   });
   res.json(sessionPayload(user, session.expiresAt));
 });

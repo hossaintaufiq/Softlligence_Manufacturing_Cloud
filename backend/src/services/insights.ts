@@ -21,6 +21,8 @@ export interface Dashboard {
 
 const sum = (rows: Row[], field: string) => round(rows.reduce((a, r) => a + n(r[field]), 0));
 
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 function daysAgo(days: number) {
   return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 }
@@ -49,8 +51,8 @@ function build(tenant: Tenant): Dashboard {
   const overdue = invoices.filter((i) => i.payment_status === 'Overdue');
   const pendingExpenses = all('expenses').filter((e) => e.status === 'Pending');
   const alerts: Alert[] = [];
-  if (overdue.length) alerts.push({ level: 'critical', text: `${overdue.length} invoice(s) are past due`, module: 'invoices' });
-  if (pendingExpenses.length) alerts.push({ level: 'warning', text: `${pendingExpenses.length} expense(s) are waiting for approval`, module: 'expenses' });
+  if (overdue.length) alerts.push({ level: 'critical', text: count(overdue.length, 'invoice is past due', 'invoices are past due'), module: 'invoices' });
+  if (pendingExpenses.length) alerts.push({ level: 'warning', text: count(pendingExpenses.length, 'expense is waiting for approval', 'expenses are waiting for approval'), module: 'expenses' });
 
   const receivableKpi: Kpi = { label: 'Receivables', value: receivable, unit: 'money', module: 'invoices', hint: 'Unpaid customer invoices', finance: true };
 
@@ -64,8 +66,8 @@ function build(tenant: Tenant): Dashboard {
     const toShip = open.reduce((a, o) => a + Math.max(n(o.quantity_kg) - n(o.dispatched_kg), 0), 0);
     const rejected = recent(tests).filter((t) => t.result === 'Rejected');
     const openStops = downtime.filter((d) => d.status === 'Open');
-    if (rejected.length) alerts.push({ level: 'critical', text: `${rejected.length} heat(s) failed lab tests in the last 30 days`, module: 'quality' });
-    if (openStops.length) alerts.push({ level: 'warning', text: `${openStops.length} stoppage(s) are still open`, module: 'downtime' });
+    if (rejected.length) alerts.push({ level: 'critical', text: count(rejected.length, 'heat failed lab tests in the last 30 days', 'heats failed lab tests in the last 30 days'), module: 'quality' });
+    if (openStops.length) alerts.push({ level: 'warning', text: count(openStops.length, 'stoppage is still open', 'stoppages are still open'), module: 'downtime' });
     if (scrapStock < 50_000) alerts.push({ level: 'warning', text: 'Scrap yard is below 50 t', module: 'purchase_orders' });
     const charged = sum(recent(heats), 'scrap_kg');
     return {
@@ -100,8 +102,8 @@ function build(tenant: Tenant): Dashboard {
     const live = orders.filter((o) => o.status === 'Confirmed' || o.status === 'In production');
     const low = materials.filter((m) => m.stock_state === 'Reorder');
     const late = live.filter((o) => o.ship_date < today());
-    if (late.length) alerts.push({ level: 'critical', text: `${late.length} order(s) are past their ship date`, module: 'orders' });
-    if (low.length) alerts.push({ level: 'warning', text: `${low.length} material(s) are at reorder level`, module: 'materials' });
+    if (late.length) alerts.push({ level: 'critical', text: count(late.length, 'order is past its ship date', 'orders are past their ship date'), module: 'orders' });
+    if (low.length) alerts.push({ level: 'warning', text: count(low.length, 'material is at reorder level', 'materials are at reorder level'), module: 'materials' });
     const checked = sum(recent(inspections), 'checked');
     const sewn30 = recent(sewing);
     return {
@@ -136,8 +138,8 @@ function build(tenant: Tenant): Dashboard {
   const returns = all('returns'), reviews = all('reviews');
   const low = products.filter((p) => p.stock_state !== 'Sufficient');
   const waiting = returns.filter((r) => r.status === 'Requested');
-  if (low.length) alerts.push({ level: 'critical', text: `${low.length} product(s) are low or out of stock`, module: 'products' });
-  if (waiting.length) alerts.push({ level: 'warning', text: `${waiting.length} return(s) need a decision`, module: 'returns' });
+  if (low.length) alerts.push({ level: 'critical', text: count(low.length, 'product is low or out of stock', 'products are low or out of stock'), module: 'products' });
+  if (waiting.length) alerts.push({ level: 'warning', text: count(waiting.length, 'return needs a decision', 'returns need a decision'), module: 'returns' });
   const month = recent(sales);
   const categoryOf = new Map(products.map((p) => [p.sku, p.category]));
   const lines = month.flatMap((s) => (s.items as { sku: string; qty: number; price: number }[]).map((l) => ({
