@@ -46,17 +46,22 @@ export function seed() {
     // Checked before anything is erased or written.
     throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD to create the first platform administrator.');
   }
-  if (!config.seedDemo) assertStrongPassword(config.adminPassword);
+  // Your own administrator login. It also replaces the demo staff accounts, so
+  // a public showcase can list the company logins without exposing the platform.
+  const ownAdmin = !!(config.adminEmail && config.adminPassword);
+  if (ownAdmin) assertStrongPassword(config.adminPassword);
   store.replace(store.empty());
 
-  if (!config.seedDemo) {
+  if (ownAdmin) {
     addUser('Administrator', config.adminEmail.toLowerCase(), config.adminPassword, 'platform-super-admin');
+  } else {
+    addUser('System Administrator', 'admin@softlligence.com', 'admin123', 'platform-super-admin');
+    addUser('Nadia Karim', 'support@softlligence.com', 'support123', 'platform-support');
+  }
+  if (!config.seedDemo) {
     store.save();
     return;
   }
-
-  addUser('System Administrator', 'admin@softlligence.com', 'admin123', 'platform-super-admin');
-  addUser('Nadia Karim', 'support@softlligence.com', 'support123', 'platform-support');
 
   const steel = addTenant('steelmill', 'Acme Steel Mill', 'steel', 'Enterprise');
   addUser('James Sterling', 'manager@steel.com', 'steel123', ownerRoleId(steel.id), steel.id);

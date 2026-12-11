@@ -22,7 +22,9 @@ const DEMO = [
   { label: 'Retail cashier (limited role)', email: 'cashier@local.com', password: 'demo1234' },
 ];
 
-const showDemo = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_SHOW_DEMO === 'true';
+// This build is a product showcase, so the demo logins are listed, also in production.
+// Set NEXT_PUBLIC_SHOW_DEMO=false for an installation that goes to a customer.
+const showDemo = process.env.NEXT_PUBLIC_SHOW_DEMO !== 'false';
 
 /** Only return people to one of our own apps, never to an arbitrary address. */
 function safeReturn(next: string | null, product: AppName): string {
@@ -63,7 +65,7 @@ function AuthLayout({ heading, children }: { heading: string; children: React.Re
 
 function SignInForm({ title, intro, portal, demo, notice, onSignedIn }: {
   title: string; intro: string; portal: 'workspace' | 'platform'; notice?: string;
-  demo: { label: string; email: string; password: string }[]; onSignedIn: (session: SessionData) => void;
+  demo?: { label: string; email: string; password: string }[]; onSignedIn: (session: SessionData) => void;
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -108,13 +110,16 @@ function SignInForm({ title, intro, portal, demo, notice, onSignedIn }: {
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="muted small">Forgot your password? Ask your company administrator to reset it. Sessions last 30 minutes.</p>
       </form>
-      {showDemo && (
+      {showDemo && demo && (
         <div className="demo">
-          <p className="muted small" style={{ marginBottom: 4 }}>Demo accounts</p>
+          <p className="muted small" style={{ marginBottom: 4 }}>Demo accounts. Select one to fill in the form.</p>
           {demo.map((d) => (
             <button key={d.email} type="button" onClick={() => { setEmail(d.email); setPassword(d.password); setError(''); }}>
               <span>{d.label}</span>
-              <span className="muted">{d.email}</span>
+              <span className="demo-login muted">
+                <span>{d.email}</span>
+                <span>Password: <code>{d.password}</code></span>
+              </span>
             </button>
           ))}
         </div>
@@ -162,10 +167,6 @@ export function AdminSignInPage() {
         title="Super admin sign in"
         intro="For Softlligence staff only. Company users sign in on the main sign-in page."
         portal="platform"
-        demo={[
-          { label: 'Super admin', email: 'admin@softlligence.com', password: 'admin123' },
-          { label: 'Support engineer', email: 'support@softlligence.com', password: 'support123' },
-        ]}
         onSignedIn={() => window.location.assign(appPath('/'))}
       />
     </AuthLayout>
