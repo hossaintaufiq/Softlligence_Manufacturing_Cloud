@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "envMode": "loose",
+  "globalDependencies": [
+    "next.shared.mjs",
+    "tsconfig.base.json"
+  ],
+  "globalEnv": [
+    "API_URL",
+    "NEXT_PUBLIC_*"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    },
+    "//#build:web": {
+      "inputs": [
+        "apps/*/src/**",
+        "packages/core/src/**",
+        "scripts/**",
+        "next.config.mjs",
+        "package.json",
+        "tsconfig.json"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**"
+      ]
+    }
+  }
+}

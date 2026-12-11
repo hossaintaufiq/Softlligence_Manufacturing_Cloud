@@ -12,15 +12,26 @@
     "dev:garments": "npm run dev -w @smc/garments",
     "dev:retail": "npm run dev -w @smc/retail",
     "dev:admin": "npm run dev -w @smc/admin",
-    "build": "npm run build -w @smc/sso && npm run build -w @smc/steel && npm run build -w @smc/garments && npm run build -w @smc/retail && npm run build -w @smc/admin",
+    "build": "turbo run build build:web",
     "start": "concurrently -n sso,steel,garments,retail,admin \"npm run start -w @smc/sso\" \"npm run start -w @smc/steel\" \"npm run start -w @smc/garments\" \"npm run start -w @smc/retail\" \"npm run start -w @smc/admin\"",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build:web": "node scripts/compose.mjs && next build",
+    "start:web": "next start -p 3000",
+    "build:no-turbo": "npm run build --workspaces --if-present && npm run build:web"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
-    "typescript": "^5",
     "@types/node": "^20",
     "@types/react": "^19",
-    "@types/react-dom": "^19"
-  }
+    "@types/react-dom": "^19",
+    "concurrently": "^9.1.2",
+    "turbo": "^2.11.14",
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@smc/core": "1.0.0",
+    "next": "16.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "packageManager": "npm@11.9.0"
 }
