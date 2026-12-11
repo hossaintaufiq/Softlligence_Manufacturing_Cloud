@@ -61,7 +61,7 @@ export function FinancePage() {
               <table className="data cards">
                 <thead><tr>{['Month', 'Revenue', 'Materials', 'Operating expenses', 'Profit'].map((h, i) => <th key={h} className={i ? 'right' : ''}><span>{h}</span></th>)}</tr></thead>
                 <tbody>
-                  {data.monthly.map((m) => (
+                  {[...data.monthly].reverse().map((m) => (
                     <tr key={m.month}>
                       <td data-label="Month">{monthName(m.month)}</td>
                       <td data-label="Revenue" className="right">{money(m.revenue)}</td>
