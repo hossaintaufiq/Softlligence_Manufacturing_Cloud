@@ -54,7 +54,7 @@ export function OrderTrackerPage() {
                     <p className="muted small">{order.customer}, style {order.style_no}, {formatNumber(order.quantity)} pcs, ship by {formatDate(order.ship_date)}</p>
                   </div>
                   <div className="row">
-                    {open && <span className={`badge badge-${days < 0 ? 'bad' : days <= 7 ? 'warn' : 'ok'}`}>{days < 0 ? `${-days} days late` : `${days} days left`}</span>}
+                    {open && <span className={`badge badge-${days < 0 ? 'bad' : days <= 7 ? 'warn' : 'ok'}`}>{days === 0 ? 'Ships today' : `${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ${days < 0 ? 'late' : 'left'}`}</span>}
                     <Badge value={order.status} />
                   </div>
                 </div>
